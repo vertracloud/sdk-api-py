@@ -161,6 +161,20 @@ for request in client.apps.analytics.iter_requests(app_id, path="/api"):  # foll
 
 An app with no site published answers `web_published: False` and empty data. `PLAN_DOES_NOT_SUPPORT_WEB_ANALYTICS_PERFORMANCE` and `PLAN_DOES_NOT_SUPPORT_WEB_ANALYTICS_REQUESTS` (403) mean the plan does not include that route; `compare_start` (traffic, errors and performance, ISO 8601) compares with the period of the same length that starts there instead of the one right before the window, and shows it in `previous.start`/`previous.end`; a period that ends after the window starts is `INVALID_RANGE` (400). `ANALYTICS_RANGE_EXCEEDS_PLAN` (400) carries `error.analytics_range` (`history_days`, `earliest`) and `ANALYTICS_BUSY` (503) carries `error.analytics_retry_after`.
 
+### Region moves
+
+The moves of an app or a database are readable with an API key (`apps:read` / `databases:read`). `status` and `status_all` carry `move_job_id`, the move in progress (`None` when there is none), next to `restore_job_id`. Starting, previewing and canceling a move are done from the dashboard only; with an API key they fail with 403.
+
+```python
+moves = client.apps.moves.list(app_id, limit=5)  # limit 1 to 20, default 5, most recent first
+status = client.databases.status(db_id)
+if status["move_job_id"]:
+    move = client.databases.moves.get(db_id, status["move_job_id"])
+    print(move["status"], move["phase"], move.get("progress"))  # queued, running, ready, rolled_back, failed or canceled
+```
+
+A move of another resource fails with `MOVE_NOT_FOUND` (404). While a move is queued or running, writes to the resource fail with `MOVE_IN_PROGRESS` (409). The codes are constants in `vertracloud.errcodes`.
+
 ### Uploading and downloading
 
 Uploads take `bytes`. To download, use `download_to_file`, which writes to disk as the bytes arrive and keeps memory constant whatever the size; `download` returns `bytes` and holds the whole file in memory, so keep it for small files.
@@ -483,8 +497,8 @@ client = VertraClient(api_key="test", transport=my_fake_transport)
 
 | Domain | Resource | Routes |
 |---|---|---|
-| Apps | `client.apps` (+ `.deploys`, `.releases`, `.domains`, `.network`, `.envs`, `.files`, `.analytics`) | 47 |
-| Databases | `client.databases` (+ `.credentials`) | 14 |
+| Apps | `client.apps` (+ `.deploys`, `.releases`, `.moves`, `.domains`, `.network`, `.envs`, `.files`, `.analytics`) | 49 |
+| Databases | `client.databases` (+ `.credentials`, `.moves`) | 16 |
 | Custom images | `client.images` | 13 |
 | Templates | `client.templates` (+ `.deploys`, `.share_links`, `.share`, `.updates`) | 32 |
 | Stacks | `client.stacks` (+ `.members`, `.bindings`, `.snapshots`) | 20 |

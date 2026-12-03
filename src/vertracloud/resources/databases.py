@@ -1,4 +1,4 @@
-"""`databases` domain — 14 routes (scopes `databases:read/write/delete/credentials`)."""
+"""`databases` domain — 16 routes (scopes `databases:read/write/delete/credentials`)."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ from ..types import (
     CreateDatabaseBody,
     UpdateDatabaseBody,
 )
+from .moves import ResourceMovesResource
 
 if TYPE_CHECKING:
     from ..client import VertraClient
@@ -75,11 +76,12 @@ class DatabaseCredentialsResource:
 
 class DatabasesResource:
     """`databases.*` — status_all/versions/get/status/metrics/create/update/start/stop/reset/delete +
-    `credentials`."""
+    `credentials`, `moves`."""
 
     def __init__(self, client: VertraClient) -> None:
         self._c = client
         self.credentials = DatabaseCredentialsResource(client)
+        self.moves = ResourceMovesResource(client, "databases")
 
     def status_all(self, *, workspace_id: str | None = None) -> list[APIDatabaseStatusShort]:
         """GET /v1/databases/status — scope `databases:read`."""

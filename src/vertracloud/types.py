@@ -530,6 +530,68 @@ class APIApplicationDomainConnect(TypedDict):
 RegionId = Literal["ny", "sp"]
 
 
+# -- region moves: read-only (`apps.moves`, `databases.moves`) ---------------------------
+
+ResourceMoveStatus = Literal["queued", "running", "ready", "rolled_back", "failed", "canceled"]
+"""`queued` waits to start, `running` is in progress (see `phase`), `ready` finished, `rolled_back` failed and
+the resource is back where it was, `failed` could not finish nor go back on its own, `canceled` was canceled
+while queued."""
+
+ResourceMovePhase = Literal[
+    "queued", "stopping", "copying", "preparing", "restoring", "switching", "starting", "cleaning", "rolling_back"
+]
+
+ResourceMoveResourceType = Literal["app", "database"]
+
+ResourceMoveOrigin = Literal["user", "platform"]
+"""Who asked for the move: the account (`user`) or the platform (`platform`)."""
+
+
+class APIResourceMoveProgress(TypedDict, total=False):
+    """Only while the move is `running`."""
+
+    percent: int  # 0 to 99
+    done_bytes: int
+    total_bytes: int
+    eta_seconds: float
+
+
+class APIResourceMoveResult(TypedDict, total=False):
+    """What a finished move changed for the client."""
+
+    address: str  # applications, when it changed
+    host: str  # databases, when it changed
+    port: int  # databases, when it changed
+    client_variables_with_old_host: list[APIDatabaseClientVariableWithOldHost]
+    apps_to_restart: list[str]
+
+
+class _APIResourceMoveRequired(TypedDict):
+    id: str
+    resource_id: str
+    resource_type: ResourceMoveResourceType
+    origin: ResourceMoveOrigin
+    from_region: RegionId
+    to_region: RegionId
+    status: ResourceMoveStatus
+    phase: ResourceMovePhase
+    created_at: str
+
+
+class APIResourceMove(_APIResourceMoveRequired, total=False):
+    """A move of an application or database to another region. Requested from the dashboard, readable with API keys."""
+
+    progress: APIResourceMoveProgress  # only while `running`
+    # Why it ended `rolled_back` or `failed`: an error code such as MOVE_FAILED, MOVE_TARGET_UNAVAILABLE,
+    # MOVE_START_FAILED, MOVE_TIMEOUT, MOVE_STOPPED_AT_TARGET, SNAPSHOT_TOO_LARGE, SNAPSHOT_EXCEEDS_STORAGE
+    # or SNAPSHOT_CORRUPTED.
+    reason: str
+    started_at: str
+    finished_at: str
+    downtime_seconds: int  # once the move finished
+    result: APIResourceMoveResult  # only when `ready`
+
+
 class _APIApplicationRequired(TypedDict):
     id: str
     region: RegionId
@@ -599,6 +661,8 @@ class _APIApplicationStatusRequired(TypedDict):
     uptime: int
     # Set while a restore of this resource is queued or running (follow it on `snapshot_jobs.get`); `None` otherwise.
     restore_job_id: str | None
+    # Set while a region move of this resource is queued or running (follow it on `moves.get`); `None` otherwise.
+    move_job_id: str | None
 
 
 class APIApplicationStatus(_APIApplicationStatusRequired, total=False):
@@ -613,6 +677,8 @@ class _APIApplicationStatusShortRequired(TypedDict):
     uptime: int | None
     # Set while a restore of this resource is queued or running (follow it on `snapshot_jobs.get`); `None` otherwise.
     restore_job_id: str | None
+    # Set while a region move of this resource is queued or running (follow it on `moves.get`); `None` otherwise.
+    move_job_id: str | None
 
 
 class APIApplicationStatusShort(_APIApplicationStatusShortRequired, total=False):
@@ -907,6 +973,8 @@ class APIDatabaseStatus(TypedDict):
     uptime: int
     # Set while a restore of this resource is queued or running (follow it on `snapshot_jobs.get`); `None` otherwise.
     restore_job_id: str | None
+    # Set while a region move of this resource is queued or running (follow it on `moves.get`); `None` otherwise.
+    move_job_id: str | None
 
 
 class APIDatabaseStatusShort(TypedDict):
@@ -917,6 +985,8 @@ class APIDatabaseStatusShort(TypedDict):
     running: bool
     # Set while a restore of this resource is queued or running (follow it on `snapshot_jobs.get`); `None` otherwise.
     restore_job_id: str | None
+    # Set while a region move of this resource is queued or running (follow it on `moves.get`); `None` otherwise.
+    move_job_id: str | None
 
 
 class APIDatabaseMetrics(TypedDict):

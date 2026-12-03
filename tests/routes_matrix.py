@@ -1,4 +1,4 @@
-"""Local fixture with the routes from the API key catalog (184 the SDK covers, plus the ones it does not
+"""Local fixture with the routes from the API key catalog (188 the SDK covers, plus the ones it does not
 cover yet), and the list of forbidden paths. `tests/test_routes_matrix.py` proves exact coverage and exclusion."""
 
 from __future__ import annotations
@@ -185,13 +185,17 @@ FROZEN_ROUTES: list[tuple[str, str]] = [
     ("POST", "/v1/templates/from-stack/:stack_id"),
     ("GET", "/v1/templates/from-stack/:stack_id/draft"),
     ("POST", "/v1/templates/validate"),
+    ("GET", "/v1/apps/:id/moves"),
+    ("GET", "/v1/apps/:id/moves/:move_id"),
+    ("GET", "/v1/databases/:id/moves"),
+    ("GET", "/v1/databases/:id/moves/:move_id"),
     ("DELETE", "/v1/workspaces/:id/stacks/:stack_id"),
     ("POST", "/v1/workspaces/:id/stacks/:stack_id"),
     ("DELETE", "/v1/workspaces/:id/templates/:template_id"),
     ("POST", "/v1/workspaces/:id/templates/:template_id"),
 ]
 
-assert len(FROZEN_ROUTES) == 184, f"expected 184 frozen routes, found {len(FROZEN_ROUTES)}"
+assert len(FROZEN_ROUTES) == 188, f"expected 188 frozen routes, found {len(FROZEN_ROUTES)}"
 
 # Routes of the catalog the SDK has no method for yet. They are in the catalog, so the catalog check expects them,
 # but no method generates them: move a route to `FROZEN_ROUTES` when its method exists.

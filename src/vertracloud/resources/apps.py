@@ -62,6 +62,7 @@ from ..types import (
     UpdateAppConfigBody,
     UpdateDomainBody,
 )
+from .moves import ResourceMovesResource
 from .snapshots import SnapshotsResource
 
 if TYPE_CHECKING:
@@ -597,12 +598,14 @@ class AppFilesResource:
 
 class AppsResource:
     """`apps.*` — get/status/statusAll/runtimes/realtime/metrics/logs/download/create/start/
-    stop/restart/updateConfig/delete + `deploys`, `releases`, `domains`, `network`, `envs`, `files`, `analytics`."""
+    stop/restart/updateConfig/delete + `deploys`, `releases`, `moves`, `domains`, `network`, `envs`, `files`,
+    `analytics`."""
 
     def __init__(self, client: VertraClient) -> None:
         self._c = client
         self.deploys = AppDeploysResource(client)
         self.releases = AppReleasesResource(client)
+        self.moves = ResourceMovesResource(client, "apps")
         self.domains = AppDomainsResource(client)
         self.network = AppNetworkResource(client)
         self.envs = AppEnvsResource(client)
