@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/vertracloud/sdk-api-py/compare/v0.5.0...v0.5.1) (2026-12-03)
+
+
+### Features
+
+* **moves:** read region moves of apps and databases ([227b6a5](https://github.com/vertracloud/sdk-api-py/commit/227b6a5adb91e34f063dd3a710cc5b2d9f39a3cf))
+
 ## [0.5.0](https://github.com/vertracloud/sdk-api-py/compare/v0.4.4...v0.5.0) (2026-11-27)
 
 
